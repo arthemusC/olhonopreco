@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Olho no Preço</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #050805;
+      --card: #0c110c;
+      --card2: #0a0f0a;
+      --border: #1c2a1c;
+      --border2: #243224;
+      --green: #8cff35;
+      --green-glow: rgba(140,255,53,0.18);
+      --green-dim: #3d7a12;
+      --green-bg: #111e0e;
+      --red: #ff5050;
+      --red-bg: #1e0808;
+      --red-border: #3d1010;
+      --text: #eef0ee;
+      --muted: #7a8f7a;
+      --muted2: #b0bfb0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── HEX GRID ─── */
+    .hex-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    /* ─── STACKING ─── */
+    header, main, footer { position: relative; z-index: 1; }
+
+    /* ─── HERO ─── */
+    header {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 24px 80px;
+      text-align: center;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, #1b4010 0%, transparent 65%);
+    }
+
+    .hero-eyebrow {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--green);
+      opacity: 0;
+      animation: fadeUp 0.6s 0.1s ease-out forwards;
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(58px, 11vw, 108px);
+      font-weight: 800;
+      line-height: 0.95;
+      color: var(--green);
+      margin: 20px 0 26px;
+      text-shadow: 0 0 80px rgba(140,255,53,0.35), 0 0 200px rgba(140,255,53,0.12);
+      opacity: 0;
+      animation: fadeUp 0.7s 0.3s ease-out forwards;
+    }
+
+    .hero-sub {
+      font-size: clamp(15px, 2.2vw, 18px);
+      color: var(--muted2);
+      max-width: 560px;
+      line-height: 1.75;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.5s ease-out forwards;
+    }
+
+    .hero-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 36px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.7s ease-out forwards;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      border: 1px solid var(--border2);
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .pill-beta {
+      background: #1a0808;
+      border-color: #3a1212;
+      color: #ff9090;
+    }
+
+    /* ─── SCAN DEMO ─── */
+    .scan-wrap {
+      margin-top: 72px;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.9s ease-out forwards;
+    }
+
+    .scan-tag {
+      display: inline-block;
+      position: relative;
+      background: linear-gradient(150deg, #141f14, #0c130c);
+      border: 1px solid var(--border2);
+      border-radius: 18px;
+      padding: 28px 40px 28px 32px;
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(140,255,53,0.06);
+    }
+
+    .scan-line {
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, var(--green) 40%, var(--green) 60%, transparent 100%);
+      box-shadow: 0 0 14px var(--green), 0 0 40px rgba(140,255,53,0.25);
+      animation: sweepDown 2.8s 1.8s ease-in-out infinite;
+    }
+
+    @keyframes sweepDown {
+      0%   { top: 0%;   opacity: 0; }
+      8%   { opacity: 1; }
+      92%  { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    .scan-corner {
+      position: absolute;
+      width: 18px; height: 18px;
+      border-color: var(--green);
+      border-style: solid;
+      animation: cornerBlink 2.8s 1.8s ease-in-out infinite;
+    }
+    .c-tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+    .c-tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
+    .c-bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
+    .c-br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+
+    @keyframes cornerBlink {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; box-shadow: 0 0 8px var(--green); }
+    }
+
+    .tag-qty  { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+    .tag-name { font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700; color: var(--text); margin: 4px 0 18px; }
+    .tag-row  { display: flex; align-items: flex-end; gap: 28px; }
+    .tag-bars { display: flex; gap: 2px; align-items: flex-end; height: 38px; }
+    .tag-bars span { background: var(--text); display: block; }
+    .tag-price-block { text-align: right; }
+    .tag-asterisk { font-size: 12px; color: var(--muted); }
+    .tag-price {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1;
+      font-size: 44px;
+    }
+    .tag-price sup { font-size: 22px; vertical-align: super; }
+
+    /* ─── SCROLL ANIMATION ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal.in { opacity: 1; transform: none; }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ─── MAIN LAYOUT ─── */
+    main {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 24px 100px;
+    }
+
+    /* ─── SECTION HEADERS ─── */
+    .eyebrow {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(26px, 4.5vw, 38px);
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 40px;
+    }
+
+    /* ─── FEATURES GRID ─── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 90px;
+    }
+
+    .feat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 24px;
+      transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    }
+
+    .feat-card:hover {
+      border-color: var(--green-dim);
+      transform: translateY(-5px);
+      box-shadow: 0 16px 48px rgba(140,255,53,0.06);
+    }
+
+    .feat-icon {
+      width: 50px; height: 50px;
+      background: var(--green-bg);
+      border: 1px solid var(--border2);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 18px;
+    }
+
+    .feat-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .feat-desc { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+    /* ─── BUDGET DEMO ─── */
+    .budget-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+      margin-bottom: 90px;
+    }
+
+    @media (max-width: 640px) {
+      .budget-section { grid-template-columns: 1fr; }
+    }
+
+    .budget-section p { font-size: 14px; color: var(--muted); line-height: 1.75; margin-top: 12px; }
+
+    .budget-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px;
+    }
+
+    .bcard-top { display: flex; align-items: center; gap: 18px; }
+
+    .ring-svg {
+      flex-shrink: 0;
+      position: relative;
+      width: 82px; height: 82px;
+    }
+
+    .ring-svg svg { width: 82px; height: 82px; transform: rotate(-90deg); }
+    .r-track { fill: none; stroke: #192619; stroke-width: 7; }
+    .r-fill  {
+      fill: none;
+      stroke: var(--green);
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 226;
+      stroke-dashoffset: 226;
+      transition: stroke-dashoffset 1.8s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .ring-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-pct {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--green);
+      line-height: 1;
+    }
+
+    .ring-used { font-size: 9px; color: var(--muted); margin-top: 2px; }
+
+    .bcard-amounts { flex: 1; min-width: 0; }
+    .ba-label { font-size: 12px; color: var(--muted); }
+    .ba-total {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--green);
+      white-space: nowrap;
+    }
+
+    .bcard-row2 {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .bsub { font-size: 12px; }
+    .bsub-label { color: var(--muted); }
+    .bsub-val { color: var(--text); font-weight: 600; font-family: 'Space Grotesk', sans-serif; }
+
+    .diff-bar {
+      margin-top: 16px;
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      border-radius: 14px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .diff-label { color: var(--muted2); }
+    .diff-val   { margin-left: auto; color: var(--red); font-family: 'Space Grotesk', sans-serif; font-weight: 700; }
+
+    /* ─── COMPARATOR DEMO ─── */
+    .compare-section { margin-bottom: 90px; }
+
+    .compare-group {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+    }
+
+    .compare-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .compare-head-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .compare-head-tag {
+      margin-left: auto;
+      background: var(--green-bg);
+      border: 1px solid var(--border2);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .cmp-items { display: flex; flex-direction: column; gap: 10px; }
+
+    .cmp-item {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      opacity: 0;
+      transform: translateX(-16px);
+      transition: opacity 0.5s ease, transform 0.5s ease, border-color 0.2s;
+    }
+
+    .cmp-item.best {
+      border-color: var(--green-dim);
+      background: #0e1a0e;
+    }
+
+    .cmp-item:hover { border-color: var(--green-dim); }
+
+    .cmp-info { flex: 1; min-width: 0; }
+
+    .cmp-best-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .cmp-name { font-weight: 600; font-size: 14px; color: var(--text); }
+    .cmp-sub  { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .cmp-unit-price {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 7px;
+      color: var(--muted);
+    }
+
+    .cmp-item.best .cmp-unit-price { color: var(--green); }
+
+    .cmp-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-top: 7px;
+    }
+
+    .cmp-expensive { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+    .cmp-best-tag  { background: var(--green-bg); color: var(--green); border: 1px solid var(--border2); }
+
+    .cmp-cart { color: var(--green); font-size: 20px; cursor: pointer; flex-shrink: 0; transition: transform 0.2s; }
+    .cmp-cart:hover { transform: scale(1.2); }
+
+    /* ─── PRIVACY HIGHLIGHTS ─── */
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 90px;
+    }
+
+    .priv-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 22px;
+      transition: border-color 0.3s;
+    }
+
+    .priv-card:hover { border-color: var(--green-dim); }
+    .priv-icon { font-size: 28px; margin-bottom: 14px; }
+    .priv-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+    .priv-desc { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+    /* ─── POLICY ─── */
+    .policy-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px;
+      margin-bottom: 90px;
+    }
+
+    .policy-box h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 20px;
+    }
+
+    .policy-box h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 22px 0 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .policy-box p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.75;
+      margin-bottom: 6px;
+    }
+
+    .policy-box a { color: var(--green); text-decoration: none; }
+    .policy-box a:hover { text-decoration: underline; }
+
+    .policy-updated {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ─── DIVIDER ─── */
+    .hr { border: none; border-top: 1px solid var(--border); margin: 0 0 90px; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 48px 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-brand {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--green);
+      text-shadow: 0 0 40px rgba(140,255,53,0.3);
+      margin-bottom: 6px;
+    }
+
+    footer p { font-size: 13px; color: var(--muted); line-height: 1.8; }
+    footer a { color: var(--green); text-decoration: none; }
+
+    /* ─── KEYFRAMES ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* ─── REDUCED MOTION ─── */
+    @media (prefers-reduced-motion: reduce) {
+      .scan-line, .scan-corner, .r-fill { animation: none; transition: none; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .cmp-item { opacity: 1; transform: none; transition: none; }
+      .r-fill { stroke-dashoffset: 142; }
+    }
+
+    @media (max-width: 500px) {
+      .policy-box { padding: 24px 20px; }
+      .budget-card { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEX BACKGROUND CANVAS -->
+  <canvas class="hex-canvas" id="hexCanvas"></canvas>
+
+  <!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
+  <header>
+    <p class="hero-eyebrow">Arthemus Apps &middot; Android</p>
+    <h1>Olho no Preço</h1>
+    <p class="hero-sub">
+      Escaneia etiquetas, compara produtos por unidade,
+      controla seu orçamento e registra divergências — tudo offline, sem cadastro.
+    </p>
+    <div class="hero-pills">
+      <span class="pill">✓ Funciona offline</span>
+      <span class="pill">✓ Sem login</span>
+      <span class="pill">✓ Sem anúncios</span>
+      <span class="pill pill-beta">⬤ Beta fechado</span>
+    </div>
+
+    <!-- SCAN ANIMATION -->
+    <div class="scan-wrap">
+      <div class="scan-tag">
+        <div class="scan-line"></div>
+        <div class="scan-corner c-tl"></div>
+        <div class="scan-corner c-tr"></div>
+        <div class="scan-corner c-bl"></div>
+        <div class="scan-corner c-br"></div>
+        <div class="tag-qty">1 UN</div>
+        <div class="tag-name">OLHO NO PREÇO</div>
+        <div class="tag-row">
+          <div class="tag-bars" id="tagBars"></div>
+          <div class="tag-price-block">
+            <div class="tag-asterisk">* R$</div>
+            <div class="tag-price">17<sup>,33</sup></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════ MAIN ═══════════════════════════════ -->
+  <main>
+
+    <!-- FEATURES -->
+    <div class="reveal" style="margin-bottom: 32px;">
+      <p class="eyebrow">Funcionalidades</p>
+      <h2 class="section-title">Tudo que você precisa<br>no corredor do mercado</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card reveal reveal-delay-1">
+        <div class="feat-icon">📷</div>
+        <div class="feat-name">Scanner de Etiquetas</div>
+        <div class="feat-desc">OCR lê nome, preço e código de barras de etiquetas de supermercado automaticamente, sem digitar nada.</div>
+      </div>
+      <div class="feat-card reveal reveal-delay-2">
+        <div class="feat-icon">⚖️</div>
+        <div class="feat-name">Comparador de Preços</div>
+        <div class="feat-desc">Compare produtos diferentes por unidade, peso ou volume. A opção mais vantajosa é destacada em verde.</div>
+      </div>
+      <div class="feat-card reveal reveal-delay-3">
+        <div class="feat-icon">💰</div>
+        <div class="feat-name">Controle de Orçamento</div>
+        <div class="feat-desc">Define um limite e acompanha em tempo real o percentual usado, total acumulado e quanto ainda sobra.</div>
+      </div>
+      <div class="feat-card reveal reveal-delay-4">
+        <div class="feat-icon">⚠️</div>
+        <div class="feat-name">Registro de Divergências</div>
+        <div class="feat-desc">Detecta quando o preço cobrado no caixa difere da etiqueta e gera um relatório para contestação.</div>
+      </div>
+    </div>
+
+    <!-- BUDGET DEMO -->
+    <div class="budget-section">
+      <div class="reveal">
+        <p class="eyebrow">Orçamento</p>
+        <h2 class="section-title">Nunca passe<br>do limite</h2>
+        <p>
+          O indicador circular mostra em tempo real quanto do orçamento já foi consumido.
+          Registre divergências de preço e veja o impacto acumulado antes de chegar no caixa.
+        </p>
+      </div>
+      <div class="budget-card reveal reveal-delay-2" id="budgetCard">
+        <div class="bcard-top">
+          <div class="ring-svg">
+            <svg viewBox="0 0 82 82">
+              <circle class="r-track" cx="41" cy="41" r="36"/>
+              <circle class="r-fill" id="rFill" cx="41" cy="41" r="36"/>
+            </svg>
+            <div class="ring-label">
+              <span class="ring-pct" id="ringPct">0%</span>
+              <span class="ring-used">usado</span>
+            </div>
+          </div>
+          <div class="bcard-amounts">
+            <div class="ba-label">Total da compra</div>
+            <div class="ba-total" id="bTotal">R$ 0,00</div>
+            <div class="bcard-row2">
+              <div class="bsub">
+                <div class="bsub-label">Orçamento</div>
+                <div class="bsub-val">R$ 250,00</div>
+              </div>
+              <div class="bsub" style="text-align:right">
+                <div class="bsub-label">Restante</div>
+                <div class="bsub-val" style="color:var(--green)">R$ 156,89</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="diff-bar">
+          <span style="font-size:17px">⚠️</span>
+          <span class="diff-label">Diferenças encontradas</span>
+          <span class="diff-val">R$ 0,50</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPARATOR DEMO -->
+    <div class="compare-section">
+      <div class="reveal" style="margin-bottom:32px">
+        <p class="eyebrow">Comparador</p>
+        <h2 class="section-title">Qual embalagem é<br>mais barata de verdade?</h2>
+      </div>
+      <div class="compare-group reveal" id="compareGroup">
+        <div class="compare-head">
+          <span style="font-size:18px">🔖</span>
+          <span class="compare-head-name">Papel Higiênico</span>
+          <span class="compare-head-tag">1 grupo</span>
+        </div>
+        <div class="cmp-items" id="cmpItems"></div>
+      </div>
+    </div>
+
+    <!-- PRIVACY HIGHLIGHTS -->
+    <hr class="hr">
+    <div class="reveal" style="margin-bottom:32px">
+      <p class="eyebrow">Privacidade</p>
+      <h2 class="section-title">Seus dados ficam<br>com você</h2>
+    </div>
+    <div class="privacy-grid">
+      <div class="priv-card reveal reveal-delay-1">
+        <div class="priv-icon">📵</div>
+        <div class="priv-name">Nenhum cadastro</div>
+        <div class="priv-desc">Sem e-mail, telefone ou qualquer dado pessoal. O app abre direto e funciona sem login.</div>
+      </div>
+      <div class="priv-card reveal reveal-delay-2">
+        <div class="priv-icon">📴</div>
+        <div class="priv-name">100% offline</div>
+        <div class="priv-desc">Histórico, carrinho e comparações ficam armazenados somente no seu dispositivo.</div>
+      </div>
+      <div class="priv-card reveal reveal-delay-3">
+        <div class="priv-icon">🚫</div>
+        <div class="priv-name">Zero anúncios</div>
+        <div class="priv-desc">Nenhum SDK de publicidade, sem rastreamento, sem banner, sem notificações indesejadas.</div>
+      </div>
+      <div class="priv-card reveal reveal-delay-4">
+        <div class="priv-icon">📤</div>
+        <div class="priv-name">Exportação sob seu controle</div>
+        <div class="priv-desc">Você decide quando e onde exportar histórico e relatórios. Nunca de forma automática.</div>
+      </div>
+    </div>
+
+    <!-- PRIVACY POLICY -->
+    <div class="policy-box reveal">
+      <h2>Política de Privacidade</h2>
+      <p>Esta Política descreve como o aplicativo Olho no Preço lida com informações durante o uso.</p>
+
+      <h3>1. Coleta de dados</h3>
+      <p>O Olho no Preço não exige criação de conta, login, e-mail, telefone ou qualquer cadastro pessoal para funcionar.</p>
+
+      <h3>2. Dados armazenados no aparelho</h3>
+      <p>O aplicativo pode armazenar localmente produtos adicionados ao carrinho, histórico de compras, valores registrados, imagens de etiquetas, divergências de preço e nomes de estabelecimentos informados pelo usuário.</p>
+      <p>Esses dados ficam no próprio dispositivo e não são enviados automaticamente para servidores.</p>
+
+      <h3>3. Localização</h3>
+      <p>O uso da localização é opcional. Quando ativado, o aplicativo pode capturar a localização uma única vez ao finalizar uma compra, para ajudar a identificar o estabelecimento no histórico.</p>
+      <p>A localização é armazenada localmente e não é enviada automaticamente para terceiros.</p>
+
+      <h3>4. Imagens de etiquetas</h3>
+      <p>O aplicativo pode salvar imagens de etiquetas para consulta posterior e registro de divergências. Essas imagens permanecem no dispositivo, salvo quando o próprio usuário decide compartilhar ou exportar.</p>
+
+      <h3>5. Relatórios voluntários de reconhecimento</h3>
+      <p>O usuário pode optar por enviar voluntariamente relatórios de melhoria do OCR. Esses relatórios podem conter texto lido, resultado do parser e correções manuais — mas não conterão histórico de compras, localização GPS, imagens ou dados pessoais.</p>
+
+      <h3>6. Compartilhamento de dados</h3>
+      <p>O Olho no Preço não vende dados, não utiliza dados para publicidade e não compartilha automaticamente informações com terceiros.</p>
+
+      <h3>7. Exportação e importação</h3>
+      <p>O aplicativo permite exportar histórico e relatórios por ação explícita do usuário. O usuário é responsável por escolher onde armazenar ou compartilhar esses arquivos.</p>
+
+      <h3>8. Contato</h3>
+      <p>Para dúvidas sobre o aplicativo ou esta política, entre em contato: <a href="mailto:olhonopreco@outlook.com">olhonopreco@outlook.com</a></p>
+
+      <div class="policy-updated">Última atualização: 18 de junho de 2026.</div>
+    </div>
+
+  </main>
+
+  <!-- ═══════════════════════════════ FOOTER ═══════════════════════════════ -->
+  <footer>
+    <div class="footer-brand">Olho no Preço</div>
+    <p>Arthemus Apps &middot; Beta fechado</p>
+    <p style="margin-top:6px"><a href="mailto:olhonopreco@outlook.com">olhonopreco@outlook.com</a></p>
+  </footer>
+
+  <script>
+    /* ─── HEX CANVAS ─── */
+    (function () {
+      const cvs = document.getElementById('hexCanvas');
+      const ctx = cvs.getContext('2d');
+      function resize() {
+        cvs.width  = window.innerWidth;
+        cvs.height = document.documentElement.scrollHeight;
+        draw();
+      }
+      function hexPath(cx, cy, r) {
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const angle = Math.PI / 180 * (60 * i - 30);
+          const x = cx + r * Math.cos(angle);
+          const y = cy + r * Math.sin(angle);
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      }
+      function draw() {
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+        const r = 34;
+        const w = r * Math.sqrt(3);
+        const h = r * 2;
+        ctx.strokeStyle = '#1a2d1a';
+        ctx.lineWidth = 0.8;
+        for (let row = -1; row < cvs.height / h * 1.5; row++) {
+          for (let col = -1; col < cvs.width / w * 1.2; col++) {
+            const cx = col * w + (row % 2 === 0 ? 0 : w / 2);
+            const cy = row * h * 0.75;
+            hexPath(cx, cy, r - 1);
+            ctx.stroke();
+          }
+        }
+      }
+      window.addEventListener('resize', resize);
+      resize();
+    })();
+
+    /* ─── BARCODE BARS ─── */
+    (function () {
+      const el = document.getElementById('tagBars');
+      const pattern = [2,1,3,1,2,1,1,3,2,1,2,1,1,2,3,1,2,1,3,1,2,1,1,2];
+      pattern.forEach(w => {
+        const b = document.createElement('span');
+        b.style.width  = w + 'px';
+        b.style.height = (20 + Math.random() * 14).toFixed(0) + 'px';
+        el.appendChild(b);
+      });
+    })();
+
+    /* ─── INTERSECTION OBSERVER ─── */
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const el = e.target;
+        el.classList.add('in');
+
+        if (el.id === 'budgetCard' && !el._animated) {
+          el._animated = true;
+          animateBudget();
+        }
+        if (el.id === 'compareGroup' && !el._animated) {
+          el._animated = true;
+          animateComparator();
+        }
+
+        io.unobserve(el);
+      });
+    }, { threshold: 0.18 });
+
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    /* ─── BUDGET COUNT-UP ─── */
+    function animateBudget() {
+      const totalEl = document.getElementById('bTotal');
+      const pctEl   = document.getElementById('ringPct');
+      const ring    = document.getElementById('rFill');
+      const CIRC    = 226;
+      const TARGET  = 93.11;
+      const PCT     = 37;
+      const DUR     = 1800;
+      const start   = performance.now();
+
+      function ease(t) { return 1 - Math.pow(1 - t, 3); }
+
+      function tick(now) {
+        const t   = Math.min((now - start) / DUR, 1);
+        const e   = ease(t);
+        const val = TARGET * e;
+        const pct = Math.round(PCT * e);
+        totalEl.textContent = 'R$ ' + val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        pctEl.textContent   = pct + '%';
+        ring.style.strokeDashoffset = CIRC - (CIRC * (PCT / 100) * e);
+        if (t < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    /* ─── COMPARATOR ITEMS ─── */
+    const products = [
+      {
+        name: 'PAPEL HIG. BRID PCT C/2AUN',
+        total: 60.44, qty: 24, unit: 'un',
+        unitPrice: 2.52,
+        badge: { text: '+R$ 0,46 por un (+18,4% mais caro)', cls: 'cmp-expensive' },
+        best: false
+      },
+      {
+        name: 'PAPEL HIG. NEVE PCT C/',
+        total: 16.99, qty: 8, unit: 'un',
+        unitPrice: 2.12,
+        badge: { text: '+R$ 0,07 por un (+3,3% mais caro)', cls: 'cmp-expensive' },
+        best: false
+      },
+      {
+        name: 'PAPEL HIG. HBB PCT C/',
+        total: 24.65, qty: 12, unit: 'un',
+        unitPrice: 2.05,
+        badge: { text: 'Opção mais vantajosa economicamente!', cls: 'cmp-best-tag' },
+        best: true
+      }
+    ];
+
+    (function buildComparator() {
+      const container = document.getElementById('cmpItems');
+      products.forEach((p) => {
+        const div = document.createElement('div');
+        div.className = 'cmp-item' + (p.best ? ' best' : '');
+        div.innerHTML =
+          '<div class="cmp-info">' +
+          (p.best ? '<div class="cmp-best-badge">★ MELHOR PREÇO</div>' : '') +
+          '<div class="cmp-name">' + p.name + '</div>' +
+          '<div class="cmp-sub">Valor total: R$ ' + p.total.toFixed(2).replace('.', ',') + ' &bull; Qtd: ' + p.qty + ' ' + p.unit + '</div>' +
+          '<div class="cmp-unit-price">R$ ' + p.unitPrice.toFixed(2).replace('.', ',') + ' por ' + p.unit + '</div>' +
+          '<div class="cmp-badge ' + p.badge.cls + '">' + p.badge.text + '</div>' +
+          '</div>' +
+          '<div class="cmp-cart" title="Adicionar ao carrinho">🛒</div>';
+        container.appendChild(div);
+      });
+    })();
+
+    function animateComparator() {
+      const items = document.querySelectorAll('.cmp-item');
+      items.forEach((item, i) => {
+        setTimeout(() => {
+          item.style.opacity   = '1';
+          item.style.transform = 'none';
+        }, i * 150);
+      });
+    }
+  </script>
+</body>
+</html>
